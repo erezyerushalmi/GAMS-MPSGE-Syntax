@@ -1,0 +1,651 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "GAMS-MPSGE v8",
+  "scopeName": "source.gms",
+  "fileTypes": [
+    "gms",
+    "inc"
+  ],
+  "uuid": "b5e4d3c2-1a0b-4f3e-8d7c-6e5f4a3b2c1d",
+  "patterns": [
+    {
+      "include": "#exit-comment"
+    },
+    {
+      "include": "#mpsge-ontext-block"
+    },
+    {
+      "include": "#mpsge-onoff-block"
+    },
+    {
+      "include": "#mpsge-section-header"
+    },
+    {
+      "include": "#mpsge-prod-header"
+    },
+    {
+      "include": "#mpsge-io-token"
+    },
+    {
+      "include": "#general"
+    },
+    {
+      "include": "#mpsge-inline-comment"
+    },
+    {
+      "include": "#set"
+    },
+    {
+      "include": "#parameter"
+    },
+    {
+      "include": "#scalar"
+    },
+    {
+      "include": "#table"
+    },
+    {
+      "include": "#variable"
+    },
+    {
+      "include": "#equation"
+    },
+    {
+      "include": "#equationdef"
+    },
+    {
+      "include": "#keyword"
+    },
+    {
+      "include": "#math"
+    },
+    {
+      "include": "#suffix"
+    },
+    {
+      "include": "#operator"
+    }
+  ],
+  "repository": {
+    "exit-comment": {
+      "comment": "$EXIT colours itself as a keyword then marks everything to end-of-file as a block comment. \\z is the Oniguruma end-of-string anchor.",
+      "begin": "(?i)^\\$EXIT\\b",
+      "beginCaptures": {
+        "0": {
+          "name": "keyword.control.exit.gms"
+        }
+      },
+      "end": "\\z",
+      "contentName": "comment.block.exit.gms"
+    },
+    "mpsge-onoff-block": {
+      "begin": "(?i)^[ \\t]*\\$\\$?ONMPSGE\\b.*$",
+      "end": "(?i)^[ \\t]*\\$\\$?OFFMPSGE\\b.*$",
+      "name": "meta.mpsge-block.gms",
+      "beginCaptures": {
+        "0": {
+          "name": "keyword.control.mpsge.on"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "keyword.control.mpsge.off"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#mpsge-line-comment"
+        },
+        {
+          "include": "#mpsge-section-header"
+        },
+        {
+          "include": "#mpsge-prod-header"
+        },
+        {
+          "include": "#mpsge-io-token"
+        },
+        {
+          "include": "#mpsge-param"
+        },
+        {
+          "include": "#mpsge-number"
+        },
+        {
+          "include": "#general-no-ontext"
+        },
+        {
+          "include": "#mpsge-inline-comment"
+        }
+      ],
+      "comment": "$ONMPSGE/$OFFMPSGE form of an MPSGE block. Uses semantic MPSGE scopes so colours can be controlled separately in VS Code settings."
+    },
+    "mpsge-section-header": {
+      "comment": "MPSGE header rules. v8 scopes the full directive token ($MODEL:, $PROD:, etc.) as one keyword, while the user-defined name after the colon gets its own entity.name.* scope.",
+      "patterns": [
+        {
+          "comment": "$MODEL:<model_name>. The full $MODEL: directive is one keyword token; the model name after it is user-defined.",
+          "match": "(?i)^[ \\t]*(\\$MODEL\\s*:)\\s*([^\\s!]+)?",
+          "captures": {
+            "1": {
+              "name": "keyword.control.model.mpsge"
+            },
+            "2": {
+              "name": "entity.name.model.mpsge"
+            }
+          }
+        },
+        {
+          "comment": "$PROD:<activity_name>. The full $PROD: directive is one keyword token; the activity name is user-defined and may include indices such as Y(i) or Y1(a,r). Optional immediate conditions such as $cond are scoped separately.",
+          "match": "(?i)^[ \\t]*(\\$PROD\\s*:)\\s*([^\\s!$]+)?(\\$[^\\s!]*)?",
+          "captures": {
+            "1": {
+              "name": "keyword.control.prod.mpsge"
+            },
+            "2": {
+              "name": "entity.name.activity.mpsge"
+            },
+            "3": {
+              "name": "keyword.operator.condition.mpsge"
+            }
+          }
+        },
+        {
+          "comment": "$DEMAND:<consumer_name>. The full $DEMAND: directive is one keyword token; the consumer name is user-defined.",
+          "match": "(?i)^[ \\t]*(\\$DEMAND\\s*:)\\s*([^\\s!$]+)?(\\$[^\\s!]*)?",
+          "captures": {
+            "1": {
+              "name": "keyword.control.demand.mpsge"
+            },
+            "2": {
+              "name": "entity.name.consumer.mpsge"
+            },
+            "3": {
+              "name": "keyword.operator.condition.mpsge"
+            }
+          }
+        },
+        {
+          "comment": "$CONSTRAINT:<constraint_name>. The full $CONSTRAINT: directive is one keyword token; the constraint name is user-defined.",
+          "match": "(?i)^[ \\t]*(\\$CONSTRAINT\\s*:)\\s*([^\\s!$]+)?(\\$[^\\s!]*)?",
+          "captures": {
+            "1": {
+              "name": "keyword.control.constraint.mpsge"
+            },
+            "2": {
+              "name": "entity.name.constraint.mpsge"
+            },
+            "3": {
+              "name": "keyword.operator.condition.mpsge"
+            }
+          }
+        },
+        {
+          "comment": "$AUXILIARY:<auxiliary_name>. Header-style auxiliary form; the full $AUXILIARY: directive is one keyword token and the auxiliary name is user-defined.",
+          "match": "(?i)^[ \\t]*(\\$AUXILIARY\\s*:)\\s*([^\\s!$]+)?(\\$[^\\s!]*)?",
+          "captures": {
+            "1": {
+              "name": "keyword.control.auxiliary.mpsge"
+            },
+            "2": {
+              "name": "entity.name.auxiliary.mpsge"
+            },
+            "3": {
+              "name": "keyword.operator.condition.mpsge"
+            }
+          }
+        },
+        {
+          "comment": "$SECTORS:, $COMMODITIES:, $CONSUMERS:, $AUXILIARY:, and $REPORT: section headers. The full directive token is coloured as one section keyword.",
+          "match": "(?i)^[ \\t]*(\\$(?:SECTORS|COMMODITIES|CONSUMERS|AUXILIARY|REPORT)\\s*:)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.section.mpsge"
+            }
+          }
+        },
+        {
+          "comment": "PROD: reference token used inside $REPORT lines.",
+          "match": "(?i)(?<![\\w])PROD\\s*:",
+          "name": "keyword.control.report.prod-reference.mpsge"
+        }
+      ]
+    },
+    "mpsge-prod-header": {
+      "comment": "Backup/high-priority rule for $PROD:<activity_name>. v8 scopes the full $PROD: directive as one keyword token; optional conditions such as $cond are scoped separately.",
+      "match": "(?i)^[ \\t]*(\\$PROD\\s*:)\\s*([^\\s!$]+)?(\\$[^\\s!]*)?",
+      "captures": {
+        "1": {
+          "name": "keyword.control.prod.mpsge"
+        },
+        "2": {
+          "name": "entity.name.activity.mpsge"
+        },
+        "3": {
+          "name": "keyword.operator.condition.mpsge"
+        }
+      }
+    },
+    "mpsge-io-token": {
+      "comment": "MPSGE row-role tokens such as O:, I:, D:, E:, V:, W:, N:. These can be coloured via mpsge.role.",
+      "match": "(?i)(?<![\\w])([OIEDVWN])\\s*:",
+      "captures": {
+        "1": {
+          "name": "support.type.role.mpsge"
+        }
+      }
+    },
+    "mpsge-param": {
+      "comment": "MPSGE attribute labels such as q:, p:, a:, t:, s:, s1:, s2:, va:. These can be coloured via mpsge.attribute.",
+      "match": "(?i)(?<![\\w$])(?!(?:O|I|D|E|V|W|N)\\s*:)([A-Za-z][A-Za-z0-9]*)(\\([^):]*\\))?\\s*:",
+      "captures": {
+        "1": {
+          "name": "support.function.attribute.mpsge"
+        },
+        "2": {
+          "name": "support.function.attribute.index.mpsge"
+        }
+      }
+    },
+    "mpsge-number": {
+      "match": "(?<![\\w])-?\\d+(?:\\.\\d+)?(?![\\w])",
+      "name": "constant.numeric.mpsge"
+    },
+    "mpsge-inline-comment": {
+      "comment": "MPSGE inline comment: ! rest of line, but not !! because that is handled by GAMS linecomment.",
+      "match": "!(?!!).*$",
+      "name": "comment.line.exclamation.mpsge"
+    },
+    "argument": {
+      "match": "%(\\D\\w*%|\\d+)",
+      "name": "entity.name.class.gms"
+    },
+    "blockcomment": {
+      "comment": "Regular $ONTEXT/$OFFTEXT block \u2014 shown as grey comment",
+      "begin": "(?i)(^\\$|\\$\\$)ONTEXT",
+      "beginCaptures": {
+        "0": {
+          "name": "keyword.control.gms"
+        }
+      },
+      "contentName": "comment.block.gms",
+      "end": "(?i)(^\\$|\\$\\$)OFFTEXT",
+      "endCaptures": {
+        "0": {
+          "name": "keyword.control.gms"
+        }
+      }
+    },
+    "blockcommentc": {
+      "begin": "/\\*",
+      "contentName": "comment.block.documentation.gms",
+      "end": "\\*/",
+      "name": "comment.slashstar.gms"
+    },
+    "doublequotestring": {
+      "begin": "\"",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.begin.gms"
+        }
+      },
+      "end": "\"",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.end.gms"
+        }
+      },
+      "name": "string.quoted.double.gms",
+      "patterns": [
+        {
+          "match": "%(\\w+%|\\d+)",
+          "name": "entity.name.class.gms"
+        }
+      ]
+    },
+    "equation": {
+      "begin": "(?i)(^|;)\\s*\\b(EQUATIONS?)\\s+",
+      "beginCaptures": {
+        "2": {
+          "name": "storage.type.gms"
+        }
+      },
+      "end": ";",
+      "name": "meta.function.gms",
+      "patterns": [
+        {
+          "include": "#general"
+        }
+      ]
+    },
+    "equationdef": {
+      "match": "\\.\\.",
+      "name": "keyword.operator.gams",
+      "patterns": [
+        {
+          "include": "#general"
+        },
+        {
+          "include": "#equationseparator"
+        },
+        {
+          "include": "#math"
+        },
+        {
+          "include": "#suffix"
+        },
+        {
+          "include": "#operator"
+        }
+      ]
+    },
+    "equationseparator": {
+      "match": "(?i)(=e=|=l=|=g=|=x=)",
+      "name": "keyword.operator.gms"
+    },
+    "fulllinecomment": {
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.comment.gms"
+        }
+      },
+      "match": "^(\\*).*$",
+      "name": "comment.line.star.gms"
+    },
+    "general": {
+      "patterns": [
+        {
+          "include": "#blockcomment"
+        },
+        {
+          "include": "#blockcommentc"
+        },
+        {
+          "include": "#linecomment"
+        },
+        {
+          "include": "#fulllinecomment"
+        },
+        {
+          "include": "#number"
+        },
+        {
+          "include": "#specialnumber"
+        },
+        {
+          "include": "#singlequotestring"
+        },
+        {
+          "include": "#doublequotestring"
+        },
+        {
+          "include": "#preprocess"
+        },
+        {
+          "include": "#argument"
+        }
+      ]
+    },
+    "keyword": {
+      "match": "(?i)\\b(ABORT|ACRONYMS?|ALIAS|ALL|AND|ASSIGN|BINARY|CARD|DISPLAY|EPS|EQ|EXECUTE|GE|GT|INTEGER|LE|LOOP|LT|MAXIMIZING|MINIMIZING|MODELS?|NA|NE|NEGATIVE|NOT|OPTION|OPTIONS|OR|ORD|PAR|PROD|RNG|SMAX|SMIN|SOS1|SOS2|SUM|SYSTEM|TABLE|TEXT|USING|XOR|REPEAT|UNTIL|WHILE|IF|THEN|ELSE|SEMICONT|SEMIINT|FILES?|PUT|PUTPAGE|PUTTL|PUTCLOSE|FREE|SOLVE|FOR|ELSEIF|EXECUTE_(UN)?LOAD(DC)?|PUT_UTILITY|EXIST|SET|SETGLOBAL|SAMEAS)\\b",
+      "name": "keyword.control.gms"
+    },
+    "linecomment": {
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.comment.gms"
+        }
+      },
+      "match": "(#|//|\\!\\!)(?!\\[\\[).*$\\n?",
+      "name": "comment.line.sharp.gms"
+    },
+    "math": {
+      "match": "(?i)\\b(ABS|ARCCOS|ARCSIN|ARCTAN|ARCTAN2|BETA|BETAREG|BINOMIAL|BOOL_(AND|EQV|IMP|NOT|OR|XOR)|CEIL|CENTROPY|COS|COSH|CVPOWER|DIV|DIV0|EDIST|ENTROPY|ERRORF|EXECSEED|EXP|FACT|FLOOR|FRAC|GAMMA|GAMMAREG|IFTHEN|LOG|LOG2|LOG10|LOGBETA|LOGGAMMA|MAPVAL|MAX|MIN|MOD|NCP(CM|F|VUPOW|VUSIN)|NORMAL|PI|POLY|POWER|RANDBINOMIAL|RANDLINEAR|RANDTRIANGLE|ROUND|RPOWER|SIGMOID|SIGN|SIGNPOWER|SIN|SINH|SL(EXP|LOG10|REC)|SQ(EXP|LOG10|R|REC|RT)|TANH?|TRUNC|UNIFORM|UNIFORMINT|VCPOWER)\\b",
+      "name": "keyword.operator.gms"
+    },
+    "number": {
+      "match": "(?<![\\d.])\\b\\d+(\\.\\d+)?([eE]-?\\d+)?|\\.\\d+([eE]-?\\d+)?",
+      "name": "constant.numeric.gms"
+    },
+    "specialnumber": {
+      "match": "(?i)\\b(YES|NO|INF)\\b",
+      "name": "constant.numeric.gms"
+    },
+    "operator": {
+      "match": "(\\b(and|or|not)\\b)|(\\+|-|%|#|\\*|\\/|\\*\\*|=|<=?|>=?|\\$|;)",
+      "name": "keyword.operator.gams"
+    },
+    "parameter": {
+      "begin": "(?i)(^|;)\\s*\\b(PARAMETERS?)\\s+",
+      "beginCaptures": {
+        "2": {
+          "name": "storage.type.gms"
+        }
+      },
+      "end": ";",
+      "name": "meta.function.gms",
+      "patterns": [
+        {
+          "include": "#general"
+        }
+      ]
+    },
+    "preprocess": {
+      "match": "(?i)\\$\\$?\\s*(ABORT|BATINCLUDE|CALL|CLEAR|CLEARERRORS?|COMMENT|COMPRESS|DECOMPRESS|DEFINTION|DOLLAR|DOUBLE|DROP|DROP(ENV|GLOBAL|LOCAL)|ECHON?|EJECT|ELSE|ELSE(IF|IFE|IFI)|ENCRYPT|ENDIF|EOLCOM|ERROR|ESCAPE|EVAL|EVAL(GLOBAL|LOCAL)|EXIT|EXPOSE|FUNCLIBIN|GOTO|GDX(IN|OUT)|HIDDEN|HIDDENCALL|HIDE|IF|IF(E|I|THEN|THENE|THENI)|INCLUDE|INLINECOM|KILL|LABEL|LIBINCLUDE|LINES|LOAD|LOAD(DC|DCM|DCR|M|R)|LOG|MACRO|(MIN|MAX)COL|MAXGOTO|(ON|OFF)DELIM|(ON|OFF)DIGIT|(ON|OFF)DOLLAR|(ON|OFF)DOTL|(ON|OFF)ECHO|(ON|OFF)EMBEDDED|(ON|OFF)EMPTY|(ON|OFF)END|(ON|OFF)EOLCOM|(ON|OFF)EPS|(ON|OFF)EXPAND|(ON|OFF)GLOBAL|(ON|OFF)INCLUDE|(ON|OFF)INLINE|(ON|OFF)LISTING|(ON|OFF)LOCAL|(ON|OFF)LOG|(ON|OFF)MACRO|(ON|OFF)MARGIN|(ON|OFF)MULTI|(ON|OFF)NESTCOM|(ON|OFF)PUT|(ON|OFF)RECURSE|(ON|OFF)SYMLIST|(ON|OFF)SYMXREF|(ON|OFF)UELLIST|(ON|OFF)UELXREF|(ON|OFF)UNDF|(ON|OFF)VERBATIM|(ON|OFF)WARNING|(ON|OFF)UPPER|PHANTOM|PREFIXPATH|PROTECT|PURGE|REMARK|SET|SET(ARGS|COMPS|DDLIST|ENV|GLOBAL|LOCAL|NAMES)|SHIFT|SHOW|SINGLE|STARS|STITLE|STOP|SYSINCLUDE|TERMINATE|TITLE|UNLOAD|USE205|USE225|USE999|VERSION|WARNING)\\b",
+      "name": "keyword.other.special-method.gms"
+    },
+    "scalar": {
+      "begin": "(?i)(^|;)\\s*\\b(SCALARS?)",
+      "beginCaptures": {
+        "2": {
+          "name": "storage.type.gms"
+        }
+      },
+      "end": ";",
+      "name": "meta.function.gms",
+      "patterns": [
+        {
+          "include": "#general"
+        },
+        {
+          "include": "#scalarvalue"
+        }
+      ]
+    },
+    "scalarvalue": {
+      "begin": "/",
+      "contentName": "normal.gms",
+      "end": "/",
+      "name": "keyword.operator.gms",
+      "patterns": [
+        {
+          "match": "(?<![\\d.])\\b\\d+(\\.\\d+)?([eE]-?\\d+)?|\\.\\d+([eE]-?\\d+)?",
+          "name": "constant.numeric.gms"
+        },
+        {
+          "include": "#general"
+        }
+      ]
+    },
+    "set": {
+      "begin": "(?i)(^|;)\\s*\\b(SINGLETON\\s+)?\\b(SETS?)\\s+",
+      "beginCaptures": {
+        "2": {
+          "name": "storage.modifier.gms"
+        },
+        "3": {
+          "name": "storage.type.gms"
+        }
+      },
+      "end": ";",
+      "name": "meta.function.gms",
+      "patterns": [
+        {
+          "include": "#general"
+        }
+      ]
+    },
+    "singlequotestring": {
+      "begin": "'",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.begin.gms"
+        }
+      },
+      "end": "'",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.end.gms"
+        }
+      },
+      "name": "string.quoted.single.gms",
+      "patterns": [
+        {
+          "match": "%(\\w+%|\\d+)",
+          "name": "entity.name.class.gms"
+        }
+      ]
+    },
+    "suffix": {
+      "match": "(?i)\\.(L|LO|UP|FX|SCALE|VAL|PRIOR|PC|PS|PW|TM|BM|CASE|DATE|IFILE|OFILE|PAGE|RDATE|RFILE|RTIME|SFILE|TIME|TITLE|TS|TL|TE|TF|LJ|NJ|SJ|TJ|LW|NW|SW|TW|ND|NR|NZ|CC|HDCC|TLCC|LL|HDLL|TLLL|LP|WS)\\b",
+      "name": "keyword.gms"
+    },
+    "table": {
+      "begin": "(?i)(^|;)\\s*\\b(TABLES?)\\s+",
+      "beginCaptures": {
+        "2": {
+          "name": "storage.type.gms"
+        }
+      },
+      "end": ";",
+      "name": "meta.function.gms",
+      "patterns": [
+        {
+          "include": "#general"
+        }
+      ]
+    },
+    "variable": {
+      "begin": "(?i)(^|;)\\s*\\b((POSITIVE|FREE|NEGATIVE)\\s+)?\\b(VARIABLES?)",
+      "beginCaptures": {
+        "2": {
+          "name": "storage.modifier.gms"
+        },
+        "4": {
+          "name": "storage.type.gms"
+        }
+      },
+      "end": ";",
+      "name": "meta.function.gms",
+      "patterns": [
+        {
+          "include": "#general"
+        }
+      ]
+    },
+    "mpsge-ontext-block": {
+      "comment": "$ONTEXT/$OFFTEXT wrapper. Normal text remains comment-like line by line, but a $MODEL:<model_name> line switches into MPSGE semantic highlighting until $OFFTEXT.",
+      "begin": "(?i)^[ \\t]*\\$\\$?ONTEXT\\b.*$",
+      "beginCaptures": {
+        "0": {
+          "name": "keyword.control.ontext.gms"
+        }
+      },
+      "end": "(?i)^[ \\t]*\\$\\$?OFFTEXT\\b.*$",
+      "endCaptures": {
+        "0": {
+          "name": "keyword.control.offtext.gms"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#mpsge-model-inner"
+        },
+        {
+          "include": "#ontext-nonmpsge-comment-line"
+        }
+      ]
+    },
+    "general-no-ontext": {
+      "patterns": [
+        {
+          "include": "#blockcommentc"
+        },
+        {
+          "include": "#linecomment"
+        },
+        {
+          "include": "#fulllinecomment"
+        },
+        {
+          "include": "#number"
+        },
+        {
+          "include": "#specialnumber"
+        },
+        {
+          "include": "#singlequotestring"
+        },
+        {
+          "include": "#doublequotestring"
+        },
+        {
+          "include": "#preprocess"
+        },
+        {
+          "include": "#argument"
+        }
+      ]
+    },
+    "mpsge-model-inner": {
+      "comment": "MPSGE sublanguage inside $ONTEXT/$OFFTEXT. Starts at $MODEL:<model_name>; v8 scopes the full $MODEL: directive as one keyword token and the model name separately.",
+      "begin": "(?i)^[ \\t]*(\\$MODEL\\s*:)\\s*([^\\s!]+)?",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.control.model.mpsge"
+        },
+        "2": {
+          "name": "entity.name.model.mpsge"
+        }
+      },
+      "end": "(?i)(?=^[ \\t]*\\$\\$?OFFTEXT\\b)",
+      "name": "meta.mpsge-block.gms",
+      "patterns": [
+        {
+          "include": "#mpsge-line-comment"
+        },
+        {
+          "include": "#mpsge-section-header"
+        },
+        {
+          "include": "#mpsge-prod-header"
+        },
+        {
+          "include": "#mpsge-io-token"
+        },
+        {
+          "include": "#mpsge-param"
+        },
+        {
+          "include": "#mpsge-number"
+        },
+        {
+          "include": "#general-no-ontext"
+        },
+        {
+          "include": "#mpsge-inline-comment"
+        }
+      ]
+    },
+    "mpsge-line-comment": {
+      "match": "^[ \\t]*\\*.*$",
+      "name": "comment.line.asterisk.mpsge"
+    },
+    "ontext-nonmpsge-comment-line": {
+      "comment": "Inside $ONTEXT, lines before $MODEL:<model_name> are normal GAMS comment text.",
+      "match": "^(?![ \\t]*\\$\\$?OFFTEXT\\b)(?![ \\t]*\\$MODEL\\s*:).*$",
+      "name": "comment.block.ontext.gms"
+    }
+  },
+  "comment": "v8 builds on working v7. MPSGE headers now scope the whole directive token such as $MODEL: or $PROD: as one keyword, so the dollar sign, word, and colon colour together. User-defined names remain separate entity.name.* scopes."
+}

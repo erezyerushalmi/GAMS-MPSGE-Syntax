@@ -1,0 +1,59 @@
+{
+    "name": "gams-mpsge",
+    "displayName": "GAMS-MPSGE",
+    "description": "GAMS and MPSGE language syntax highlighting for Visual Studio Code.",
+    "version": "0.2.0",
+    "publisher": "Erez-Yerushalmi",
+    "repository": {
+        "type": "git",
+        "url": ""
+    },
+    "engines": {
+        "vscode": "^1.16.0"
+    },
+    "categories": ["Programming Languages"],
+    "activationEvents": ["onLanguage:gams"],
+    "main": "./extension_v1.js",
+    "contributes": {
+        "configuration": {
+            "title": "GAMS-MPSGE",
+            "properties": {
+                "gams-mpsge.gamsPath": {
+                    "type": "string",
+                    "default": "C:\\GAMS\\52\\gams.exe",
+                    "description": "Full path to the GAMS executable (e.g. C:\\GAMS\\46\\gams.exe)"
+                }
+            }
+        },
+        "commands": [{
+            "command": "gams-mpsge.runFile",
+            "title": "Run GAMS File",
+            "icon": "$(play)"
+        }],
+        "menus": {
+            "editor/title": [{
+                "command": "gams-mpsge.runFile",
+                "when": "editorLangId == gams",
+                "group": "navigation"
+            }]
+        },
+        "keybindings": [{
+            "command": "gams-mpsge.runFile",
+            "key": "F9",
+            "when": "editorLangId == gams"
+        }],
+        "languages": [{
+            "id": "gams",
+            "aliases": ["GAMS-MPSGE", "GAMS", "Gams", "gams", "MPSGE"],
+            "extensions": [".gms", ".inc"],
+            "configuration": "./language-configuration.json"
+        }],
+        "grammars": [
+            {
+                "language": "gams",
+                "scopeName": "source.gms",
+                "path": "./syntaxes/Gams-MPSGE_v8.tmLanguage.json"
+            }
+        ]
+    }
+}

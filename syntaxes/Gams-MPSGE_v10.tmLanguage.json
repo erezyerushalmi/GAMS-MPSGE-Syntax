@@ -1,12 +1,12 @@
 {
   "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
-  "name": "GAMS-MPSGE v8",
+  "name": "GAMS-MPSGE v10",
   "scopeName": "source.gms",
   "fileTypes": [
     "gms",
     "inc"
   ],
-  "uuid": "b5e4d3c2-1a0b-4f3e-8d7c-6e5f4a3b2c1d",
+  "uuid": "c6f5e4d3-2b1c-5a4f-9e8d-7f6a5b4c3d2e",
   "patterns": [
     {
       "include": "#exit-comment"
@@ -643,9 +643,9 @@
     },
     "ontext-nonmpsge-comment-line": {
       "comment": "Inside $ONTEXT, lines before $MODEL:<model_name> are normal GAMS comment text.",
-      "match": "^(?![ \\t]*\\$\\$?OFFTEXT\\b)(?![ \\t]*\\$MODEL\\s*:).*$",
+      "match": "^(?![ \\t]*\\$\\$?OFFTEXT\\b)(?![ \\t]*\\$MODEL\\s*:).+$",
       "name": "comment.block.ontext.gms"
     }
   },
-  "comment": "v8 builds on working v7. MPSGE headers now scope the whole directive token such as $MODEL: or $PROD: as one keyword, so the dollar sign, word, and colon colour together. User-defined names remain separate entity.name.* scopes."
+  "comment": "v9 fixed a blank-line bug inherited from v7/v8: inside $ONTEXT/$OFFTEXT blocks, the plain-comment-line rule (ontext-nonmpsge-comment-line) used '.*$', which can match a zero-length string on an empty line. A zero-width match inside a TextMate begin/end block trips vscode-textmate's infinite-loop guard and pops the engine out of the $ONTEXT block entirely, so every line after the first blank line (including the closing $OFFTEXT itself) stops being recognised as part of the comment block. That rule was correctly changed to '.+$' in v9. However, the v9 grammar file was saved as 'Gams-MPSGE_v9_tmLanguage.json' (underscore before tmLanguage) while package.json's grammars.path referenced 'Gams-MPSGE_v9.tmLanguage.json' (dot). VS Code could not find the file at all, so no grammar loaded and all syntax highlighting broke. v10 is an identical copy of the v9 grammar (blank-line fix intact) saved under a filename that matches the convention used by v8, and package.json has been repointed to it."
 }

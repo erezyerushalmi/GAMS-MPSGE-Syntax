@@ -52,7 +52,7 @@
             {
                 "language": "gams",
                 "scopeName": "source.gms",
-                "path": "./syntaxes/Gams-MPSGE_v8.tmLanguage.json"
+                "path": "./syntaxes/Gams-MPSGE_v10.tmLanguage.json"
             }
         ]
     }
